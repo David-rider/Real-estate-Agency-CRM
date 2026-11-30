@@ -53,6 +53,9 @@ services:
       # Free Elite trial for new brokerages, in days (0 = off)
       - key: TRIAL_DAYS
         value: "14"
+      # File storage per brokerage in MB (optional; default 5120 with R2, 300 when files are kept in the database; 0 = no limit)
+      - key: UPLOAD_QUOTA_MB
+        sync: false
       - key: STRIPE_PRICE_PRO_MONTHLY
         sync: false
       - key: STRIPE_PRICE_PRO_ANNUAL

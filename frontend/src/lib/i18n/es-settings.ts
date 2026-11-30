@@ -173,11 +173,6 @@ export const esSettings = {
   integrations: {
     title: "Integraciones",
     desc: "Conecte servicios y API de terceros",
-    apiKeys: "Claves de API",
-    mapboxKey: "Token público de Mapbox",
-    mapboxKeyDesc: "Para las funciones de mapa de propiedades",
-    openaiKey: "Clave de API de OpenAI",
-    openaiKeyDesc: "Impulsa las funciones de contenido y análisis con IA",
     apps: {
       stripe: {
         label: "Pagos con Stripe",

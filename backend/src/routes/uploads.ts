@@ -6,7 +6,16 @@ import {
     storeUploadedFile,
     loadUploadedFile,
     verifySignedPrivateFileToken,
+    r2Configured,
 } from '../lib/storage';
+import { uploadQuotaBytes, fitsQuota } from '../lib/quota';
+import { prisma } from '../server';
+
+// Bytes a brokerage has stored (photos and documents together)
+async function storageUsed(orgId: string): Promise<number> {
+    const sum = await prisma.uploadedFile.aggregate({ where: { orgId }, _sum: { sizeBytes: true } });
+    return sum._sum.sizeBytes ?? 0;
+}
 
 const router = express.Router();
 
@@ -83,6 +92,11 @@ router.get('/private/:id', async (req, res) => {
     return res.send(file.buffer);
 });
 
+// GET /api/uploads/usage — how much of the brokerage's file storage is used
+router.get('/usage', authenticateToken, async (req: AuthRequest, res) => {
+    res.json({ usedBytes: await storageUsed(req.user!.orgId), quotaBytes: uploadQuotaBytes(r2Configured()) });
+});
+
 // POST /api/uploads — authenticated multipart file upload
 router.post(
     '/',
@@ -128,6 +142,11 @@ router.post(
             if (file.buffer.byteLength > docPolicy.maxFileSizeMb * 1024 * 1024) {
                 return res.status(413).json({ error: `Your brokerage limits documents to ${docPolicy.maxFileSizeMb} MB`, code: 'FILE_TOO_LARGE' });
             }
+        }
+
+        // Storage limit per brokerage (photos and documents together)
+        if (!fitsQuota(await storageUsed(user.orgId), file.buffer.byteLength, uploadQuotaBytes(r2Configured()))) {
+            return res.status(413).json({ error: 'Your brokerage has used all of its file storage. Delete files you no longer need, then try again.', code: 'STORAGE_FULL' });
         }
 
         const stored = await storeUploadedFile({

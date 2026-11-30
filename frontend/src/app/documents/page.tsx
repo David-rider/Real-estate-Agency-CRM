@@ -31,6 +31,9 @@ export default function DocumentsPage() {
   const [tab, setTab] = React.useState<"docs" | "shared">("docs");
   const [selected, setSelected] = React.useState<string[]>([]);
   const [shareOpen, setShareOpen] = React.useState(false);
+  // File storage used by the brokerage (photos and documents), shown under the page title
+  const [usage, setUsage] = React.useState<{ usedBytes: number; quotaBytes: number | null } | null>(null);
+  const loadUsage = () => { api<{ usedBytes: number; quotaBytes: number | null }>("/api/uploads/usage").then(setUsage).catch(() => setUsage(null)); };
   const toggleSelected = (id: string) => setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   const [selectedFile, setSelectedFile] = React.useState<File | null>(null);
   const fileInputRef = React.useRef<HTMLInputElement | null>(null);
@@ -69,6 +72,7 @@ export default function DocumentsPage() {
 
   React.useEffect(() => {
     fetchDocuments();
+    loadUsage();
 
     const token = localStorage.getItem("token");
     const headers = { Authorization: `Bearer ${token}` };
@@ -152,7 +156,7 @@ export default function DocumentsPage() {
       setIsAddModalOpen(false);
       setSelectedFile(null);
       setFormData({ name: "", url: "", type: "CONTRACT", transactionId: "" });
-      fetchDocuments();
+      fetchDocuments(); loadUsage();
     } catch (error) {
       console.error(error);
       toast.error(error instanceof Error ? error.message : X.common.error);
@@ -180,6 +184,13 @@ export default function DocumentsPage() {
           <p className="font-sans text-foreground/60 mt-4 text-base font-light leading-relaxed">
             {t.documents.subtitle}
           </p>
+          {usage && (
+            <p className="font-sans text-foreground/40 mt-2 text-sm">
+              {usage.quotaBytes
+                ? fmt(X.documentsExtra.storageUsed, { used: (usage.usedBytes / 1048576).toFixed(1), total: Math.round(usage.quotaBytes / 1048576) })
+                : fmt(X.documentsExtra.storageUsedNoLimit, { used: (usage.usedBytes / 1048576).toFixed(1) })}
+            </p>
+          )}
         </div>
         <button
           onClick={() => setIsAddModalOpen(true)}
@@ -333,7 +344,7 @@ export default function DocumentsPage() {
                             if (!window.confirm(X.common.confirmDelete)) return;
                             try {
                               await api(`/api/documents/${doc.id}`, { method: "DELETE" });
-                              fetchDocuments();
+                              fetchDocuments(); loadUsage();
                             } catch (err) {
                               toast.error(err instanceof Error ? err.message : X.common.error);
                             }

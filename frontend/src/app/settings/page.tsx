@@ -136,7 +136,7 @@ export default function SettingsPage() {
   // Organization security policy; every field here is saved by the backend and enforced there.
   const [security,    setSecurity]    = React.useState({ sessionTimeoutMinutes: 1440, minPasswordLength: 8, requirePasswordSpecialChar: false, passwordExpiryDays: 0, logoutOnPasswordChange: true, ipAllowlist: [] as string[], yourIp: "", ipAllowlistDisabled: false });
   const [ipText, setIpText] = React.useState("");
-  const [integrations,setIntegrations]= React.useState({ stripeConnected: false, googleCalendarConnected: false, mlsConnected: false, docusignConnected: false, mailchimpConnected: false, zapierConnected: false, mapboxKey: "", openaiKey: "" });
+  const [integrations,setIntegrations]= React.useState({ stripeConnected: false, googleCalendarConnected: false, mlsConnected: false, docusignConnected: false, mailchimpConnected: false, zapierConnected: false });
 
   // ── Load team & lead routing ──────────────────────────────────────────────────
   React.useEffect(() => {
@@ -849,15 +849,6 @@ export default function SettingsPage() {
             </div>
           );
         })}
-        <div className="mt-6 space-y-4">
-          <div className="text-xs font-semibold uppercase tracking-widest text-foreground/40">{I.apiKeys ?? "API Keys"}</div>
-          <LockedRow label={I.mapboxKey ?? "Mapbox Public Token"} description={I.mapboxKeyDesc} minRoleLabel={roleLabel("FIRMADMIN")} canEdit={isFirmAdmin}>
-            <input className={INPUT_CLS} style={{ width: 260 }} type="password" value={integrations.mapboxKey} onChange={(e) => setIntegrations({ ...integrations, mapboxKey: e.target.value })} placeholder="pk.eyJ1..." />
-          </LockedRow>
-          <LockedRow label={I.openaiKey ?? "OpenAI API Key"} description={I.openaiKeyDesc} minRoleLabel={roleLabel("FIRMADMIN")} canEdit={isFirmAdmin}>
-            <input className={INPUT_CLS} style={{ width: 260 }} type="password" value={integrations.openaiKey} onChange={(e) => setIntegrations({ ...integrations, openaiKey: e.target.value })} placeholder="sk-..." />
-          </LockedRow>
-        </div>
       </div>
     );
   };
