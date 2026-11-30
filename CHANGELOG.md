@@ -28,6 +28,8 @@
 #### 变更 / Changed
 - 1.5.11.0 已部署，线上已确认（2026-11-30，`GET /api/health` 返回 `1.5.11.0`）；标签 `v1.5.11.0` 已推送。
   *1.5.11.0 is deployed and confirmed live (2026-11-30, `GET /api/health` returns `1.5.11.0`); tag `v1.5.11.0` is pushed.*
+- 版本历史里 1.2.0.0 一行注明“未打标签”（该版本直接以合并提交为准，下一个标签是 `v1.2.1.0`）。
+  *The version history now says 1.2.0.0 was not tagged (the merge commit stands for it; the next tag is `v1.2.1.0`).*
 
 ---
 
