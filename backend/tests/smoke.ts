@@ -303,6 +303,8 @@ async function main() {
             assert.equal(byAgent[ownerId]?.netPayout, 8400);
             assert.equal(byAgent[coId]?.grossAmount, 8000);
             assert.equal(byAgent[coId]?.netPayout, 5600);
+            // The database itself refuses a second commission for the same deal and agent
+            await assert.rejects(prisma.commission.create({ data: { transactionId: id, agentId: coId, orgId: byAgent[coId].orgId, grossAmount: 1, firmSplitPercent: 0, overridePercent: 0, netPayout: 1 } }), /Unique constraint/);
 
             // Closing again never duplicates commissions
             await call('PATCH', `/api/transactions/${id}`, owner, { status: 'CLEARED_TO_CLOSE' });
@@ -1999,6 +2001,22 @@ async function main() {
         // Deleting the document removes it from the package; deleting the package removes its links
         assert.equal((await call('DELETE', `/api/shares/${created.body.id}`, owner)).status, 200);
         assert.equal((await call('GET', `/api/public/shares/${second.body.token}`)).status, 404);
+    });
+
+    await step('file storage limit per brokerage: default sizes, override, and usage', async () => {
+        const { uploadQuotaBytes, fitsQuota } = await import('../src/lib/quota');
+        const mb = 1024 * 1024;
+        assert.deepEqual([uploadQuotaBytes(true, {}), uploadQuotaBytes(false, {}), uploadQuotaBytes(false, { UPLOAD_QUOTA_MB: '50' }), uploadQuotaBytes(true, { UPLOAD_QUOTA_MB: '0' }), uploadQuotaBytes(false, { UPLOAD_QUOTA_MB: 'x' })], [5120 * mb, 300 * mb, 50 * mb, null, 300 * mb]);
+        assert.deepEqual([fitsQuota(0, 10, 10), fitsQuota(5, 6, 10), fitsQuota(1e12, 1, null)], [true, false, true]);
+        const owner = await register('quota');
+        const before = await call('GET', '/api/uploads/usage', owner);
+        assert.equal(before.status, 200, JSON.stringify(before.body));
+        assert.equal(before.body.usedBytes, 0);
+        const pdf = Buffer.from('%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF');
+        assert.equal((await uploadFile(owner, pdf, 'application/pdf', 'q.pdf', 'PRIVATE')).status, 201);
+        const after = await call('GET', '/api/uploads/usage', owner);
+        assert.equal(after.body.usedBytes, pdf.byteLength, 'usage counts what was stored');
+        assert.equal((await call('GET', '/api/uploads/usage')).status, 401);
     });
 
     await step('Documents policy is enforced: allowed formats and file size limit', async () => {

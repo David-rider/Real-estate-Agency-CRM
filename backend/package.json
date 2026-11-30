@@ -1,7 +1,7 @@
 {
   "name": "backend",
-  "version": "1.5.10",
-  "appVersion": "1.5.10.0",
+  "version": "1.5.11",
+  "appVersion": "1.5.11.0",
   "description": "",
   "main": "index.js",
   "scripts": {
@@ -53,6 +53,7 @@
     "typescript": "^5.9.3"
   },
   "overrides": {
-    "deepmerge-ts": "^8.0.0"
+    "deepmerge-ts": "^8.0.0",
+    "effect": "^3.22.1"
   }
 }

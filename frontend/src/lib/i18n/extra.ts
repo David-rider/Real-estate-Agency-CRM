@@ -299,6 +299,7 @@ const en = {
     moveLeft: "Move left", moveRight: "Move right", photoUploaded: "Photos uploaded", photoDeleted: "Photo deleted",
   },
   documentsExtra: {
+    storageUsed: "Storage used: {used} MB of {total} MB", storageUsedNoLimit: "Storage used: {used} MB",
     chooseFile: "Select File from Device", dropFileHere: "Click or drag & drop PDF, Word, or image file (up to 20 MB)",
     selectedFile: "Selected file", orExternalLink: "Or paste an external document link (optional if file is selected)",
     unlinkedOption: "— Unlinked (General Document) —", openingPreview: "Opening secure document preview...",
@@ -771,6 +772,7 @@ const zhCN: Dict = {
     moveLeft: "前移", moveRight: "后移", photoUploaded: "照片上传成功", photoDeleted: "照片已删除",
   },
   documentsExtra: {
+    storageUsed: "已用存储：{used} MB，共 {total} MB", storageUsedNoLimit: "已用存储：{used} MB",
     chooseFile: "从本地选择文件", dropFileHere: "点击选择或拖拽 PDF、Word 或图片文件（最大 20 MB）",
     selectedFile: "已选文件", orExternalLink: "或粘贴外部文档链接（已选本地文件时无需填写）",
     unlinkedOption: "— 不关联交易（通用文档）—", openingPreview: "正在打开安全文档预览...",
@@ -1241,6 +1243,7 @@ const zhTW: Dict = {
     moveLeft: "前移", moveRight: "後移", photoUploaded: "照片上傳成功", photoDeleted: "照片已刪除",
   },
   documentsExtra: {
+    storageUsed: "已用儲存空間：{used} MB，共 {total} MB", storageUsedNoLimit: "已用儲存空間：{used} MB",
     chooseFile: "從本機選擇檔案", dropFileHere: "點擊選擇或拖曳 PDF、Word 或圖片檔案（最大 20 MB）",
     selectedFile: "已選檔案", orExternalLink: "或貼上外部文件連結（已選本機檔案時無需填寫）",
     unlinkedOption: "— 不關聯交易（一般文件）—", openingPreview: "正在開啟安全文件預覽...",
@@ -1711,6 +1714,7 @@ const es: Dict = {
     moveLeft: "Mover a la izquierda", moveRight: "Mover a la derecha", photoUploaded: "Fotos subidas", photoDeleted: "Foto eliminada",
   },
   documentsExtra: {
+    storageUsed: "Almacenamiento usado: {used} MB de {total} MB", storageUsedNoLimit: "Almacenamiento usado: {used} MB",
     chooseFile: "Seleccionar archivo del dispositivo", dropFileHere: "Haz clic o arrastra un archivo PDF, Word o imagen (máx. 20 MB)",
     selectedFile: "Archivo seleccionado", orExternalLink: "O pega un enlace externo (opcional si seleccionaste un archivo)",
     unlinkedOption: "— Sin vincular (Documento general) —", openingPreview: "Abriendo vista previa segura...",

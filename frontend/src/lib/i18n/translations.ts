@@ -738,11 +738,6 @@ const base = {
       integrations: {
         title: "Integrations",
         desc: "Connect third-party services and APIs",
-        apiKeys: "API Keys",
-        mapboxKey: "Mapbox Public Token",
-        mapboxKeyDesc: "For property map features",
-        openaiKey: "OpenAI API Key",
-        openaiKeyDesc: "Powers AI content and analysis features",
         apps: {
           stripe:         { label: "Stripe Payments",   desc: "Accept commission splits and manage billing" },
           googleCalendar: { label: "Google Calendar",   desc: "Sync appointments bi-directionally" },
@@ -1777,11 +1772,6 @@ const base = {
       integrations: {
         title: "第三方集成",
         desc: "连接第三方服务和 API",
-        apiKeys: "API 密钥",
-        mapboxKey: "Mapbox 公共令牌",
-        mapboxKeyDesc: "用于房源地图功能",
-        openaiKey: "OpenAI API 密钥",
-        openaiKeyDesc: "驱动 AI 内容和分析功能",
         apps: {
           stripe:         { label: "Stripe 支付",   desc: "接受佣金分配和管理账单" },
           googleCalendar: { label: "Google 日历",   desc: "双向同步日程" },
@@ -2816,11 +2806,6 @@ const base = {
       integrations: {
         title: "第三方整合",
         desc: "連線第三方服務和 API",
-        apiKeys: "API 金鑰",
-        mapboxKey: "Mapbox 公共令牌",
-        mapboxKeyDesc: "用於房源地圖功能",
-        openaiKey: "OpenAI API 金鑰",
-        openaiKeyDesc: "驅動 AI 內容和分析功能",
         apps: {
           stripe:         { label: "Stripe 支付",   desc: "接受佣金分配和管理帳單" },
           googleCalendar: { label: "Google 日曆",   desc: "雙向同步行程" },

@@ -187,7 +187,7 @@ export async function ensureCommission(tx: Transaction) {
         if (existing) { created.push(existing); continue; }
         const partGross = Math.round(gross * part.share) / 100;
         const net = Math.round(partGross * (100 - firmSplit)) / 100;
-        created.push(await prisma.commission.create({
+        const row = await prisma.commission.create({
             data: {
                 transactionId: tx.id,
                 agentId: part.agentId,
@@ -201,7 +201,12 @@ export async function ensureCommission(tx: Transaction) {
                     + (parts.length > 1 ? `, ${part.share}% agent-side share` : '')
                     + `, firm split ${firmSplit}%`,
             },
-        }));
+        }).catch(async (err: any) => {
+            // Two requests closed the deal at the same moment: the other one created it, use that row
+            if (err?.code !== 'P2002') throw err;
+            return prisma.commission.findFirst({ where: { transactionId: tx.id, agentId: part.agentId } });
+        });
+        if (row) created.push(row);
     }
     return created[0];
 }

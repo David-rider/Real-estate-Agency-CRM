@@ -178,5 +178,7 @@ happen; note anything that doesn't.
       *分享资料包（Elite）：在“文档”页勾选一两份文档 →“分享所选的 N 份”→ 填标题、打开保密协议并粘贴一段文字 →“生成链接”→“复制链接”。用无痕窗口打开链接：能看到标题、留言和文档名单，先要求填邮箱、同意协议，然后逐页显示 PDF，页面上有你邮箱的浅色斜向水印，没有下载按钮。回到“文档 → 已分享的资料包”，这条链接显示查看 1 次。点“撤销”：无痕窗口里再打开就提示链接无法使用。Core / Pro 账号看到的是升级提示，而不是表单。*
 - [ ] **Shared package tracking:** open a share link in a private window and read page 1 for about 30 seconds, then scroll to page 2 for a while and close the tab. You get one in-app notification "Shared package opened" (not one per view). On **Documents → Shared packages → Details** the view shows the email, the time, the total duration and a bar per page roughly matching the time you spent.
       *资料包查看追踪：用无痕窗口打开分享链接，在第 1 页停留约 30 秒，再滚到第 2 页停留一会儿，然后关掉标签页。你会收到一条站内通知“资料包已被打开”（不会每次查看都通知）。在“文档 → 已分享的资料包 → 详情”里，这次查看显示邮箱、时间、总时长，以及每页一根条形，长短大致符合你停留的时间。*
+- [ ] **Storage limit:** the **Documents** page shows "Storage used: X MB of Y MB" under the title, and the number grows after an upload and shrinks after a delete. On a test server with `UPLOAD_QUOTA_MB=1`, uploading a 2 MB file is refused with "Your brokerage has used all of its file storage". **Settings → Integrations** no longer has API key fields.
+      *存储上限：“文档”页标题下显示“已用存储：X MB，共 Y MB”，上传后数字变大，删除后变小。在测试服务器上设 `UPLOAD_QUOTA_MB=1`，上传 2 MB 的文件会被拒绝并提示“贵公司的文件存储空间已用完”。“设置 → 集成”里不再有 API 密钥输入框。*
 
 Report problems with: the page, what you clicked, what you expected, what happened, and a screenshot.
