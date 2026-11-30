@@ -21,6 +21,10 @@
 
 ## [未发布]
 
+---
+
+## [1.5.12.0] — 2026-11-30 · 依赖安全告警清零、依赖更新 / Dependency security alerts cleared, dependencies updated
+
 #### 安全 / Security
 - 后端一个间接依赖（`effect`，由 Prisma 命令行工具带入）的高危安全告警已消除：升级到已修复的版本。系统并没有用到出问题的那项功能，用户不会感到变化。
   *A high-severity security alert in an indirect backend dependency (`effect`, pulled in by the Prisma command-line tool) is cleared by moving to the patched version. The system never used the affected feature, so users notice no change.*
@@ -28,6 +32,8 @@
   *The medium-severity `minimatch` alerts brought in by development tools are cleared (one each in backend and frontend). Those tools are used only for development and code checks and are not part of what runs in production, so users notice no change.*
 
 #### 变更 / Changed
+- 依赖更新：PDF 查看组件 `pdfjs-dist` 6.5.438、图表组件 `recharts` 3.11.2、`next` 16.4.6，以及后端 3 个小版本更新。功能和界面没有变化。
+  *Dependency updates: the PDF viewer library `pdfjs-dist` 6.5.438, the chart library `recharts` 3.11.2, `next` 16.4.6, and three minor backend updates. No change to features or screens.*
 - 1.5.11.0 已部署，线上已确认（2026-11-30，`GET /api/health` 返回 `1.5.11.0`）；标签 `v1.5.11.0` 已推送。
   *1.5.11.0 is deployed and confirmed live (2026-11-30, `GET /api/health` returns `1.5.11.0`); tag `v1.5.11.0` is pushed.*
 - 版本历史里 1.2.0.0 一行注明“未打标签”（该版本直接以合并提交为准，下一个标签是 `v1.2.1.0`）。
