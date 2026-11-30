@@ -24,6 +24,8 @@
 #### 安全 / Security
 - 后端一个间接依赖（`effect`，由 Prisma 命令行工具带入）的高危安全告警已消除：升级到已修复的版本。系统并没有用到出问题的那项功能，用户不会感到变化。
   *A high-severity security alert in an indirect backend dependency (`effect`, pulled in by the Prisma command-line tool) is cleared by moving to the patched version. The system never used the affected feature, so users notice no change.*
+- 开发工具带入的 `minimatch` 中危安全告警已消除（前后端各一个）。它们只在开发和检查代码时使用，不进入线上运行的程序，用户不会感到变化。
+  *The medium-severity `minimatch` alerts brought in by development tools are cleared (one each in backend and frontend). Those tools are used only for development and code checks and are not part of what runs in production, so users notice no change.*
 
 #### 变更 / Changed
 - 1.5.11.0 已部署，线上已确认（2026-11-30，`GET /api/health` 返回 `1.5.11.0`）；标签 `v1.5.11.0` 已推送。
