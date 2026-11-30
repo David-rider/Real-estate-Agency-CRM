@@ -11,6 +11,7 @@ import { Lang, isLang } from './messages';
 type T3 = [string, string, string]; // zh-CN, zh-TW, es
 
 export const ERROR_TEXT: Record<string, T3> = {
+    "Your brokerage has used all of its file storage. Delete files you no longer need, then try again.": ["贵公司的文件存储空间已用完。请删除不再需要的文件后重试。", "貴公司的檔案儲存空間已用完。請刪除不再需要的檔案後重試。", "Su agencia ha usado todo su almacenamiento de archivos. Elimine los archivos que ya no necesite e inténtelo de nuevo."],
     "Invalid request": ["请求无效", "請求無效", "Solicitud no válida"],
     "Please enter a valid email address": ["请填写有效的邮箱地址", "請填寫有效的電子郵件地址", "Introduce una dirección de correo válida"],
     "Please enter the confidentiality agreement text": ["请填写保密协议的内容", "請填寫保密協議的內容", "Introduce el texto del acuerdo de confidencialidad"],

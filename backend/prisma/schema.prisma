@@ -362,6 +362,9 @@ model Commission {
   notes            String?
   createdAt        DateTime    @default(now())
   updatedAt        DateTime    @updatedAt
+
+  // One commission per deal and agent (closing a deal twice at the same moment cannot pay twice)
+  @@unique([transactionId, agentId])
 }
 
 enum CommStatus {

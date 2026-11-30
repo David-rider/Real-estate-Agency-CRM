@@ -33,6 +33,9 @@ function getR2Config(): R2Config | null {
     return null;
 }
 
+// True when files go to Cloudflare R2 (otherwise they are kept in the database)
+export const r2Configured = () => getR2Config() !== null;
+
 function hmacSha256(key: Buffer | string, data: string): Buffer {
     return crypto.createHmac('sha256', key).update(data, 'utf8').digest();
 }
