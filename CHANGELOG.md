@@ -21,6 +21,10 @@
 
 ## [未发布]
 
+---
+
+## [1.5.11.0] — 2026-11-30 · 文件存储上限、佣金唯一约束、移除密钥输入框 / File-storage limit, unique commissions, key inputs removed
+
 #### 安全 / Security
 - 设置 → 集成里的“API 密钥”输入框（Mapbox、OpenAI）已移除：它们从未被系统使用，却会引导管理员把密钥填进浏览器页面。
   *The "API Keys" fields (Mapbox, OpenAI) under Settings → Integrations are removed: the system never used them, yet they invited admins to type keys into a browser page.*
