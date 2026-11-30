@@ -21,6 +21,10 @@
 
 ## [未发布]
 
+#### 变更 / Changed
+- 1.5.11.0 已部署，线上已确认（2026-11-30，`GET /api/health` 返回 `1.5.11.0`）；标签 `v1.5.11.0` 已推送。
+  *1.5.11.0 is deployed and confirmed live (2026-11-30, `GET /api/health` returns `1.5.11.0`); tag `v1.5.11.0` is pushed.*
+
 ---
 
 ## [1.5.11.0] — 2026-11-30 · 文件存储上限、佣金唯一约束、移除密钥输入框 / File-storage limit, unique commissions, key inputs removed
