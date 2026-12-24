@@ -1,8 +1,9 @@
 import { prisma } from '../server';
 import { createNotification } from '../routes/notifications';
 import { normalizePreferences } from './policies';
-import { billingStart, graceEndsAt, reminderStage, nextReconcileAt, FREE_ROLES } from './billing';
-import { sendEmail, billingReminderEmail } from './email';
+import { billingStart, graceEndsAt, reminderStage, trialReminderStage, trialEndMatters, nextReconcileAt, FREE_ROLES } from './billing';
+import { MANAGEMENT_ROLES } from './access';
+import { sendEmail, billingReminderEmail, trialEndingEmail } from './email';
 import { EMAIL, normalizeLang } from './messages';
 import { appUrl } from './appUrl';
 import { reconcileCompanyBilling, endExpiredTrials } from '../routes/payments';
@@ -105,12 +106,51 @@ export async function sendBillingReminders(now = new Date()) {
     return sent;
 }
 
+/**
+ * Emails a brokerage's managers 3 days and 1 day before its free Elite trial ends.
+ * `trialReminderStage` on the brokerage makes it idempotent. A brokerage where everybody already has a paid Elite plan
+ * is skipped: nothing changes for it when the trial ends.
+ */
+export async function sendTrialReminders(now = new Date()) {
+    const orgs = await prisma.organization.findMany({
+        where: { trialEndsAt: { gt: now, lte: new Date(now.getTime() + 3 * 24 * HOUR) } },
+        select: { id: true, name: true, trialEndsAt: true, trialReminderStage: true, companyPlan: true, stripeSubscriptionId: true, subscriptionStatus: true },
+        take: 500,
+    });
+    let sent = 0;
+    for (const org of orgs) {
+        const stage = trialReminderStage(org.trialEndsAt!, org.trialReminderStage, now);
+        if (stage === null) continue;
+        // Record first: a mail-provider failure must not turn into the same reminder every 10 minutes
+        await prisma.organization.update({ where: { id: org.id }, data: { trialReminderStage: stage } });
+        const members = await prisma.user.findMany({
+            where: { orgId: org.id, isActive: true },
+            select: { id: true, name: true, email: true, preferredLanguage: true, role: true, isActive: true, selfTier: true, companyTier: true },
+        });
+        if (!trialEndMatters(members, org)) continue;
+        const managers = members.filter(m => m.role !== 'SUPERADMIN' && MANAGEMENT_ROLES.includes(m.role));
+        const daysLeft = Math.max(1, Math.ceil((org.trialEndsAt!.getTime() - now.getTime()) / (24 * HOUR)));
+        for (const m of managers) {
+            const lang = normalizeLang(m.preferredLanguage);
+            const date = org.trialEndsAt!.toLocaleDateString(lang, { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+            await sendEmail({
+                to: m.email,
+                subject: EMAIL[lang].trial.subject(daysLeft),
+                html: trialEndingEmail({ name: m.name, orgName: org.name, date, daysLeft, upgradeUrl: `${appUrl()}/upgrade` }, lang),
+            }).catch(err => console.error(`Trial reminder to user ${m.id} failed:`, err?.message || err));
+            sent++;
+        }
+    }
+    return sent;
+}
+
 export function startReminderLoop(intervalMs = 10 * 60 * 1000) {
     // Brokerage-paid seats are checked against Stripe once a day (and shortly after every start, so a restart never delays it)
     let reconcileAt = 0;
     const tick = () => {
         sendAppointmentReminders().catch(err => console.error('Reminder job failed:', err));
         sendBillingReminders().catch(err => console.error('Billing reminder job failed:', err));
+        sendTrialReminders().catch(err => console.error('Trial reminder job failed:', err));
         endExpiredTrials().catch(err => console.error('Trial expiry job failed:', err));
         if (Date.now() >= reconcileAt) {
             const ranAt = Date.now();

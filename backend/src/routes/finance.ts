@@ -5,6 +5,7 @@ import { audit } from '../lib/audit';
 import { createNotification } from './notifications';
 import { fiscalYearStart } from '../lib/policies';
 import { isManager } from '../lib/access';
+import { sumMoney } from '../lib/money';
 
 // Separation of duties: nobody approves their own payout — unless they are the
 // only manager in the brokerage (solo broker), otherwise it could never be paid.
@@ -43,8 +44,8 @@ router.get('/metrics', async (req: AuthRequest, res) => {
             }
         });
 
-        const ytdGross = userCommissions.reduce((sum: number, comm: any) => sum + comm.grossAmount, 0);
-        const ytdNet = userCommissions.reduce((sum: number, comm: any) => sum + comm.netPayout, 0);
+        const ytdGross = sumMoney(userCommissions.map((comm: any) => comm.grossAmount));
+        const ytdNet = sumMoney(userCommissions.map((comm: any) => comm.netPayout));
 
         // 2. Fetch Firm Leaderboard (Mocking ranks based on DB gross amounts)
         // Group commissions by agentId
@@ -62,7 +63,7 @@ router.get('/metrics', async (req: AuthRequest, res) => {
             if (!agentTotals[comm.agentId]) {
                 agentTotals[comm.agentId] = { name: comm.agent.name, gross: 0, userId: comm.agentId };
             }
-            agentTotals[comm.agentId].gross += comm.grossAmount;
+            agentTotals[comm.agentId].gross = sumMoney([agentTotals[comm.agentId].gross, comm.grossAmount]);
         });
 
         // Finance policy: the brokerage can hide other agents' production. Management always sees it.

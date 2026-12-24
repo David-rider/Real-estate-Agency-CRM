@@ -2,6 +2,7 @@ import { Transaction } from '@prisma/client';
 import { prisma } from '../server';
 import { createNotification } from '../routes/notifications';
 import { Lang, normalizeLang } from './messages';
+import { percentOf, splitMoney } from './money';
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -172,21 +173,23 @@ export async function ensureCommission(tx: Transaction) {
     const rate = tx.commissionRate ?? org?.defaultCommissionRate ?? 3;
     const firmSplit = org?.defaultFirmSplit ?? 30;
     const salePrice = tx.acceptedPrice ?? tx.price;
-    const gross = Math.round(salePrice * rate) / 100;
+    const gross = percentOf(salePrice, rate);
 
     // With a co-agent the agent-side commission is shared; each agent then pays the firm split on their part.
     const coShare = tx.coAgentId && tx.coAgentId !== tx.agentId ? Math.min(100, Math.max(0, tx.coAgentSplit ?? 50)) : 0;
     const parts: { agentId: string; share: number }[] = [{ agentId: tx.agentId, share: 100 - coShare }];
     if (coShare > 0 && tx.coAgentId) parts.push({ agentId: tx.coAgentId, share: coShare });
+    // Split in whole cents, so the agents' parts add up to the gross commission exactly
+    const partGrosses = splitMoney(gross, parts.map(p => p.share));
 
     const created = [];
-    for (const part of parts) {
+    for (const [i, part] of parts.entries()) {
         if (part.share <= 0) continue;
         // Once per deal + agent: re-closing a deal never duplicates a commission
         const existing = await prisma.commission.findFirst({ where: { transactionId: tx.id, agentId: part.agentId } });
         if (existing) { created.push(existing); continue; }
-        const partGross = Math.round(gross * part.share) / 100;
-        const net = Math.round(partGross * (100 - firmSplit)) / 100;
+        const partGross = partGrosses[i];
+        const net = percentOf(partGross, 100 - firmSplit);
         const row = await prisma.commission.create({
             data: {
                 transactionId: tx.id,

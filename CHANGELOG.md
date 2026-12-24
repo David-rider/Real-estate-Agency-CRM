@@ -21,6 +21,14 @@
 
 ## [未发布]
 
+#### 新增 / Added
+- Elite 免费试用到期前的提醒邮件：还剩 3 天和 1 天时各发一封给公司的管理员和经理，使用本人的语言，说明到期后会怎样、怎么保留 Elite 功能。全员都已付费 Elite 的公司不会收到。
+  *Emails before the free Elite trial ends: one at 3 days left and one at 1 day left, to the brokerage's admins and managers in their own language, explaining what happens afterwards and how to keep Elite features. Brokerages where everybody already pays for Elite do not receive them.*
+
+#### 修复 / Fixed
+- 佣金和合计金额现在按“分”计算：两位经纪人分佣时，两份相加一定等于总佣金（以前个别金额会多出 1 分）；财务页、仪表盘和报表的合计不再有小数误差。成交价和报价按两位小数保存。已有的佣金记录不变。
+  *Commissions and totals are now calculated in whole cents: when two agents split a commission, the two parts always add up to the full amount (some amounts used to be 1 cent too high), and totals on the Finance page, dashboard and reports no longer carry decimal errors. Deal prices and offers are stored to two decimals. Existing commission records are unchanged.*
+
 #### 变更 / Changed
 - 1.5.12.0 已部署，线上已确认（2026-11-30，`GET /api/health` 返回 `1.5.12.0`）；标签 `v1.5.12.0` 已推送。
   *1.5.12.0 is deployed and confirmed live (2026-11-30, `GET /api/health` returns `1.5.12.0`); tag `v1.5.12.0` is pushed.*

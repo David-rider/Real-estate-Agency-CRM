@@ -144,6 +144,8 @@ happen; note anything that doesn't.
       *在“交易”页点一张交易卡片——会打开详情面板（关键日期、佣金、过户清单）。修改过户日期并保存，“还有 N 天”随之更新。*
 - [ ] Pick a co-agent with a 40% share, then move the deal to **Closed** — **Finance** shows two commissions (60% and 40% of the agent side, each after the firm split).
       *选一位合作经纪人并设 40% 分成，再把交易移到“已成交”——财务页出现两条佣金（经纪人一方的 60% 和 40%，各自扣除公司分成）。*
+- [ ] Close a deal at $3,333.67 with a 3% commission and a 50% co-agent share — the commissions are $50.01 and $50.00 before the firm split, adding up to exactly $100.01.
+      *用 $3,333.67 成交、佣金比例 3%、合作经纪人 50%——扣除公司分成前的佣金是 $50.01 和 $50.00，相加正好 $100.01。*
 - [ ] Tick a checklist task that is yours — it is marked done. Tasks assigned to someone else cannot be ticked.
       *勾选属于自己的清单任务——标记为完成；分配给别人的任务不能勾选。*
 
@@ -172,6 +174,8 @@ happen; note anything that doesn't.
       *到期前提醒（设置 `BILLING_START_DATE` 之后）：老团队里还没有套餐的成员，在每个页面顶部看到横幅（“还剩 N 天：从 <日期> 起，团队里的每位成员都需要付费套餐”）和“选择套餐”链接；“升级”页本身、单人用户、公司代付的成员不显示横幅。他们会在还剩 14、7、3、1 天时各收到一封邮件，宽限期结束时再收到一封，每封只发一次，使用本人的语言。*
 - [ ] **Free Elite trial:** sign up a new brokerage (email, or Google with a new address) — the account is Elite at once, every page shows "Free Elite trial: N days left (until <date>)", **Finance → projections** opens, and **Upgrade** explains the trial and still lets you buy Pro or Elite. Invite an agent: they are Elite too; an attorney stays free. An existing brokerage shows no trial. After 14 days (or with `TRIAL_DAYS` set low on a test server) everyone is back on the plan they pay for and the banner is gone.
       *Elite 免费试用：新注册一家公司（邮箱注册，或用新邮箱 Google 登录）——账号立即是 Elite，每个页面顶部显示“Elite 免费试用：还剩 N 天（到 <日期>）”，“财务 → 收益预测”可以打开，“升级”页说明试用并且仍可购买 Pro 或 Elite。邀请一位经纪人：对方也是 Elite；律师仍然免费。老公司不显示试用。14 天后（或在测试服务器上把 `TRIAL_DAYS` 设小）所有人回到自己付费的套餐，横幅消失。*
+- [ ] **Trial-ending emails:** at 3 days and 1 day before the trial ends, the brokerage's admins and managers each get one email in their own language with the end date and a link to **Upgrade**; agents get none, and each email is sent once. No email goes out when everybody already pays for Elite.
+      *试用到期提醒邮件：试用还剩 3 天和 1 天时，公司的管理员和经理各收到一封邮件（使用本人的语言），写明到期日并附“升级”页链接；经纪人不会收到，每封只发一次。全员都已付费 Elite 时不发。*
 - [ ] **Volume discount (Stripe test mode):** as firm admin open **Upgrade → Pay for your team** — the box explains the tiers (10% from 5 members, 15% from 25, custom price from 50) and says how many more members reach the next tier. With 5+ internal members, the Stripe checkout shows the 10% discount; add or deactivate members across 5 / 25 and the subscription's coupon changes accordingly (check in the Stripe dashboard). A coupon you add by hand in Stripe (negotiated price) stays untouched.
       *阶梯折扣（Stripe 测试模式）：用公司管理员打开“升级 → 为团队付费”——提示框说明阶梯（5 人起 10%、25 人起 15%、50 人及以上单独报价），并显示再加几人可到下一档。内部成员 5 人以上时，Stripe 结账页显示 10% 折扣；增减成员跨过 5 / 25 人时，订阅上的优惠券随之变化（在 Stripe 后台核对）。在 Stripe 里手工加的优惠券（谈好的价格）不会被改动。*
 - [ ] **Shared document packages (Elite):** on **Documents**, tick one or two documents → **Share N selected** → set a title, turn on the confidentiality agreement and paste some text → **Create link** → **Copy link**. Open the link in a private window: the title, message and document names show, the email and agreement are asked first, then each PDF page appears with your email as a faint diagonal watermark and no download button. Back on **Documents → Shared packages** the link shows 1 view. **Revoke** it: the private window now says the link is not available. A Core / Pro account sees the upgrade prompt instead of the form.
