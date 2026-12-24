@@ -151,6 +151,17 @@ export function billingReminderEmail(d: { name: string; date: string; daysLeft: 
 ${shellFoot(lang)}`;
 }
 
+// Sent to a brokerage's managers 3 days and 1 day before its free Elite trial ends
+export function trialEndingEmail(d: { name: string; orgName: string; date: string; daysLeft: number; upgradeUrl: string }, lang: Lang = 'en'): EmailOptions['html'] {
+    const t = EMAIL[lang].trial;
+    return `${SHELL_HEAD}
+    <div style="font-size:24px; font-weight:700; color:#111; margin-bottom:8px;">${t.title}</div>
+    <p style="color:#374151; margin:0 0 12px;">${t.body(escapeHtml(d.name), escapeHtml(d.orgName), escapeHtml(d.date), d.daysLeft)}</p>
+    <p style="color:#6b7280; margin:0 0 24px;">${t.how}</p>
+    <a href="${d.upgradeUrl}" style="${BUTTON}">${t.button}</a>
+${shellFoot(lang)}`;
+}
+
 export function appointmentReminderEmail(details: { clientName: string; date: string; address: string; agentName: string }): EmailOptions['html'] {
     return `
 <!DOCTYPE html>

@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { prisma } from '../server';
 import { AuthRequest } from '../middleware/authMiddleware';
 import { isManager } from '../lib/access';
+import { sumMoney } from '../lib/money';
 import { fiscalYearStart } from '../lib/policies';
 import { STALE_DAYS } from './clients';
 
@@ -80,12 +81,12 @@ router.get('/', async (req: AuthRequest, res) => {
         chartData.push({
             name: MONTHS[d.getMonth()],
             deals: recentTransactions.filter(t => sameMonth(t.closingDate ?? t.updatedAt)).length,
-            commission: paidCommissions.filter(c => c.paidAt && sameMonth(c.paidAt)).reduce((s, c) => s + c.netPayout, 0),
+            commission: sumMoney(paidCommissions.filter(c => c.paidAt && sameMonth(c.paidAt)).map(c => c.netPayout)),
         });
     }
-    const ytdCommission = paidCommissions
+    const ytdCommission = sumMoney(paidCommissions
         .filter(c => c.paidAt && c.paidAt >= startOfYear)
-        .reduce((s, c) => s + c.netPayout, 0);
+        .map(c => c.netPayout));
     // Annual goal behind the progress bar: your own, or the team's goals added up in the brokerage view
     const goals = await prisma.user.findMany({
         where: mine ? { id: user.userId } : { orgId, isActive: true, annualCommissionGoal: { not: null } },

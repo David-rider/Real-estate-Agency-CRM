@@ -34,6 +34,34 @@ export function onTrial(u: { role: string; isActive: boolean }, org: { trialEnds
     return Boolean(org.trialEndsAt && org.trialEndsAt.getTime() > now.getTime() && u.isActive && isBillableRole(u.role));
 }
 
+export const LIVE = ['active', 'trialing', 'past_due']; // past_due: a charge failed and Stripe is still retrying
+
+export type OrgBilling = { companyPlan: string | null; stripeSubscriptionId: string | null; subscriptionStatus: string | null };
+export const companyPays = (org: OrgBilling) => Boolean(org.companyPlan && org.stripeSubscriptionId && LIVE.includes(org.subscriptionStatus || ''));
+
+// The level the brokerage pays for this member; null when the brokerage does not pay for them
+export function companyLevel(u: { role: string; isActive: boolean; companyTier: string | null }, org: OrgBilling): 'PRO' | 'ELITE' | null {
+    if (!companyPays(org) || !u.isActive || !isBillableRole(u.role)) return null;
+    return (u.companyTier || org.companyPlan) === 'ELITE' ? 'ELITE' : 'PRO';
+}
+
+// True when at least one member would lose Elite once the trial is over (neither they nor the brokerage pay for it)
+export function trialEndMatters(members: { role: string; isActive: boolean; selfTier: string; companyTier: string | null }[], org: OrgBilling): boolean {
+    return members.some(m => m.isActive && isBillableRole(m.role) && m.selfTier !== 'ELITE' && companyLevel(m, org) !== 'ELITE');
+}
+
+// Emails before the trial ends: at 3 days and 1 day left. Returns the stage to send now, or null.
+// `lastStage` is the stage already sent, so each goes out once; nothing is sent once the trial is over.
+export const TRIAL_REMINDER_STAGES = [3, 1];
+export function trialReminderStage(trialEnd: Date, lastStage: number | null, now = new Date()): number | null {
+    const msLeft = trialEnd.getTime() - now.getTime();
+    if (msLeft <= 0) return null;
+    const daysLeft = Math.ceil(msLeft / (24 * 60 * 60 * 1000));
+    const due = [...TRIAL_REMINDER_STAGES].reverse().find(stage => daysLeft <= stage);
+    if (due === undefined) return null; // more than 3 days left
+    return lastStage === null || due < lastStage ? due : null;
+}
+
 // The day paid plans became required. Nothing is enforced unless Stripe is configured AND this date
 // is set and has passed — a member can never be locked out while there is no way to pay.
 export function billingStart(now = new Date(), env: NodeJS.ProcessEnv = process.env): Date | null {

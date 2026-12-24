@@ -1334,6 +1334,62 @@ async function main() {
         assert.equal((await call('GET', '/api/payments/status', solo)).body.hasSubscription, false);
     });
 
+    await step('money is calculated in whole cents: sums, percentages and splits never drift', async () => {
+        const { toCents, money, sumMoney, percentOf, splitMoney } = await import('../src/lib/money');
+        assert.deepEqual([toCents(1.005), toCents(0.1 + 0.2), toCents(19.99), toCents(NaN)], [101, 30, 1999, 0]);
+        assert.deepEqual([money(1.005), money(2.675), money(1234.5), money(0.1 + 0.2)], [1.01, 2.68, 1234.5, 0.3]);
+        assert.equal(sumMoney([0.1, 0.2]), 0.3, 'plain addition would give 0.30000000000000004');
+        assert.equal(sumMoney(Array(1000).fill(0.01)), 10);
+        assert.equal(sumMoney([1.1, null, undefined, 2.2]), 3.3);
+        assert.deepEqual([percentOf(1250000, 3), percentOf(333333.33, 2.5), percentOf(100.01, 70)], [37500, 8333.33, 70.01]);
+        // A split always adds up to the whole: 100.01 at 50/50 is 50.01 + 50.00, never 50.01 + 50.01
+        assert.deepEqual(splitMoney(100.01, [50, 50]), [50.01, 50]);
+        assert.deepEqual(splitMoney(100, [60, 40]), [60, 40]);
+        assert.deepEqual(splitMoney(0.05, [33, 33, 34]), [0.02, 0.01, 0.02]);
+        for (const [amount, shares] of [[8333.33, [60, 40]], [37500.01, [33.3, 66.7]], [1, [1, 1, 1]], [99999.99, [50, 50]]] as [number, number[]][]) {
+            assert.equal(sumMoney(splitMoney(amount, shares)), amount, `split of ${amount} adds up`);
+        }
+        assert.deepEqual(splitMoney(10, [0, 0]), [0, 0]);
+
+        // A price typed with more than two decimals is stored to the cent
+        const owner = await register('money');
+        const prop = await call('POST', '/api/properties', owner, { address: '1 Cent St', city: 'New York', state: 'NY', zip: '10001', price: 500000, beds: 1, baths: 1 });
+        assert.equal(prop.status, 201, JSON.stringify(prop.body));
+        const cli = await call('POST', '/api/clients', owner, { firstName: 'Penny', lastName: 'Wise', email: `penny-${run}@example.com` });
+        assert.equal(cli.status, 201, JSON.stringify(cli.body));
+        const deal = await call('POST', '/api/transactions', owner, { propertyId: prop.body.id, clientId: cli.body.id, price: 500000.129 });
+        assert.equal(deal.status, 201, JSON.stringify(deal.body));
+        assert.equal(deal.body.price, 500000.13);
+    });
+
+    await step('trial-ending reminders: 3 days and 1 day before the end, each once, never after', async () => {
+        const { trialReminderStage, trialEndMatters } = await import('../src/lib/billing');
+        const day = 24 * 60 * 60 * 1000;
+        const end = new Date('2027-01-15T00:00:00Z');
+        const at = (daysLeft: number, last: number | null) => trialReminderStage(end, last, new Date(end.getTime() - daysLeft * day));
+        assert.deepEqual([at(10, null), at(3.5, null), at(3, null), at(2, null), at(1, 3), at(0.2, 3)], [null, null, 3, 3, 1, 1]);
+        assert.deepEqual([at(2, 3), at(1, 1), at(0.5, 1), at(0, 3), at(-1, null)], [null, null, null, null, null], 'never twice, and nothing once the trial is over');
+        assert.equal(at(0.5, null), 1, 'a late start only gets the reminder that fits the time left');
+        // Only brokerages where somebody would lose Elite are reminded
+        const member = (selfTier: string, companyTier: string | null = null, role = 'AGENT', isActive = true) => ({ selfTier, companyTier, role, isActive });
+        const pays = (companyPlan: string | null, subscriptionStatus = 'active') => ({ companyPlan, stripeSubscriptionId: companyPlan ? 'sub_x' : null, subscriptionStatus });
+        assert.deepEqual([
+            trialEndMatters([member('CORE')], pays(null)),
+            trialEndMatters([member('CORE')], pays('PRO')),              // Elite on trial, Pro afterwards
+            trialEndMatters([member('CORE')], pays('ELITE', 'canceled')),
+            trialEndMatters([member('CORE', 'PRO')], pays('ELITE')),
+            trialEndMatters([member('CORE')], pays('ELITE')),
+            trialEndMatters([member('ELITE'), member('CORE', null, 'ATTORNEY'), member('CORE', null, 'AGENT', false)], pays(null)),
+        ], [true, true, true, true, false, false]);
+        // The text exists in every language and names the brokerage and the date
+        for (const lang of LANGS) {
+            const t = EMAIL[lang].trial;
+            assert.ok(t.subject(1) && t.subject(3) && t.subject(1) !== t.subject(3) && t.title && t.how && t.button, `trial email text in ${lang}`);
+            const body = t.body('Ann', 'Acme Realty', '2027-01-15', 3);
+            assert.ok(body.includes('Ann') && body.includes('Acme Realty') && body.includes('2027-01-15'), `trial email body in ${lang}`);
+        }
+    });
+
     await step('free Elite trial: a new brokerage and the members it invites get Elite for 14 days, then return to their plan', async () => {
         const { trialDays, newTrialEnd, onTrial } = await import('../src/lib/billing');
         const day = 86400000;
