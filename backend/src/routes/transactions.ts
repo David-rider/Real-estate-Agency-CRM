@@ -4,6 +4,7 @@ import { authenticateToken, AuthRequest } from '../middleware/authMiddleware';
 import { checkRefs, isManager, optDate, optNumber, pickEnum, AuthUser } from '../lib/access';
 import { createClosingChecklist, onTransactionStatusChange } from '../lib/deals';
 import { audit } from '../lib/audit';
+import { money } from '../lib/money';
 
 const router = Router();
 router.use(authenticateToken);
@@ -98,7 +99,8 @@ router.post('/', async (req: AuthRequest, res) => {
     }
     const { propertyId, clientId, contingencies, notes } = req.body;
     if (!propertyId || !clientId) return res.status(400).json({ error: 'Property and client are required' });
-    const price = optNumber(req.body.price);
+    const rawPrice = optNumber(req.body.price);
+    const price = rawPrice === undefined ? undefined : money(rawPrice); // stored to the cent
     if (price === undefined || price <= 0) return res.status(400).json({ error: 'A valid price is required' });
 
     const refErr = await checkRefs(user.orgId, { propertyId, clientId }, user);
@@ -155,7 +157,7 @@ router.patch('/:id', async (req: AuthRequest, res) => {
         if (req.body[f] === null || req.body[f] === '') { if (f !== 'price') data[f] = null; continue; }
         const n = optNumber(req.body[f]);
         if (n === undefined || n < 0) return res.status(400).json({ error: `Invalid ${f}` });
-        data[f] = n;
+        data[f] = f === 'commissionRate' ? n : money(n); // prices are stored to the cent
     }
     for (const f of ['contractDate', 'inspectionDate', 'boardPackageDate', 'clearToCloseDate', 'closingDate']) {
         const d = optDate(req.body[f]);

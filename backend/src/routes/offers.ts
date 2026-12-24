@@ -5,6 +5,7 @@ import { createNotification } from './notifications';
 import { checkRefs, isManager, optDate, optNumber, pickEnum } from '../lib/access';
 import { createClosingChecklist, onTransactionStatusChange } from '../lib/deals';
 import { audit, diffFields } from '../lib/audit';
+import { money } from '../lib/money';
 
 const router = express.Router();
 const STATUSES = ['PENDING', 'ACCEPTED', 'REJECTED', 'COUNTER', 'WITHDRAWN', 'EXPIRED'] as const;
@@ -38,7 +39,8 @@ router.post('/', async (req: AuthRequest, res) => {
     if (!WRITE_ROLES.includes(user.role)) return res.status(403).json({ error: 'Your role cannot submit offers' });
 
     const { propertyId, clientId, notes } = req.body;
-    const amount = optNumber(req.body.amount);
+    const rawAmount = optNumber(req.body.amount);
+    const amount = rawAmount === undefined ? undefined : money(rawAmount); // stored to the cent
     if (!propertyId || !clientId) return res.status(400).json({ error: 'Property and client are required' });
     if (amount === undefined || amount <= 0) return res.status(400).json({ error: 'A valid offer amount is required' });
     const refErr = await checkRefs(user.orgId, { propertyId, clientId }, user);
@@ -87,7 +89,8 @@ router.patch('/:id', async (req: AuthRequest, res) => {
         const allowedForBuyerSide = status === 'WITHDRAWN' || (offer.status === 'COUNTER' && (status === 'ACCEPTED' || status === 'REJECTED'));
         if (!allowedForBuyerSide) return res.status(403).json({ error: 'Only the listing agent or a manager can respond to this offer' });
     }
-    const counterAmount = optNumber(req.body.counterAmount);
+    const rawCounter = optNumber(req.body.counterAmount);
+    const counterAmount = rawCounter === undefined ? undefined : money(rawCounter); // stored to the cent
     if (status === 'COUNTER' && counterAmount === undefined) {
         return res.status(400).json({ error: 'Counter amount is required' });
     }

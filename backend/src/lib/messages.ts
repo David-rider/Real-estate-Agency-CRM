@@ -208,6 +208,7 @@ export interface EmailStrings {
     invite: { subject: (org: string) => string; title: string; body: (inviter: string, org: string, role: string) => string; instruction: string; button: string; expires: string };
     notification: { greeting: (name: string) => string; button: string; footer: string; subject: (title: string) => string };
     loginAlert: { subject: string; title: string; body: (name: string) => string; device: string; ip: string; time: string; notYou: string; button: string; turnOff: string };
+    trial: { subject: (days: number) => string; title: string; body: (name: string, org: string, date: string, days: number) => string; how: string; button: string };
     billing: { subject: (days: number) => string; subjectNow: string; title: string; body: (name: string, date: string, days: number) => string; bodyNow: (name: string) => string; how: string; button: string };
 }
 
@@ -248,6 +249,13 @@ export const EMAIL: Record<Lang, EmailStrings> = {
             how: 'You can pay for your own plan, or your brokerage admin can pay for the whole team from the same page.',
             button: 'Choose a plan',
         },
+        trial: {
+            subject: (d) => d === 1 ? 'Your free Elite trial ends tomorrow' : `Your free Elite trial ends in ${d} days`,
+            title: 'Your free trial is ending',
+            body: (n, org, date, d) => `Hi ${n}, the free Elite trial for ${org} ends on ${date} (${d === 1 ? '1 day' : `${d} days`} left). After that, each member goes back to the plan they pay for, or to the free Core plan if they have none. Nothing is deleted.`,
+            how: 'To keep Elite features such as shared document packages and revenue projections, choose a plan before the trial ends. You can pay for yourself, or for the whole team.',
+            button: 'See plans',
+        },
     },
     'zh-CN': {
         footerNote: '房产经纪 CRM · 纽约',
@@ -284,6 +292,13 @@ export const EMAIL: Record<Lang, EmailStrings> = {
             bodyNow: (n) => `${n}，你好！你的团队有两位或更多成员，免费使用期已结束。请选择 Pro 或 Elite 后继续使用。你的数据完好保留。`,
             how: '你可以为自己的套餐付费，也可以由公司管理员在同一页面为整个团队付费。',
             button: '选择套餐',
+        },
+        trial: {
+            subject: (d) => d === 1 ? '你的 Elite 免费试用明天到期' : `你的 Elite 免费试用还剩 ${d} 天`,
+            title: '免费试用即将到期',
+            body: (n, org, date, d) => `${n}，你好！${org} 的 Elite 免费试用将于 ${date} 到期（还剩 ${d} 天）。到期后，每位成员回到自己付费的套餐；没有付费的回到免费的 Core 套餐。数据不会被删除。`,
+            how: '想继续使用资料包分享、收入预测等 Elite 功能，请在到期前选择套餐。可以只为自己付费，也可以为整个团队付费。',
+            button: '查看套餐',
         },
     },
     'zh-TW': {
@@ -322,6 +337,13 @@ export const EMAIL: Record<Lang, EmailStrings> = {
             how: '您可以為自己的方案付費，也可以由公司管理員在同一頁面為整個團隊付費。',
             button: '選擇方案',
         },
+        trial: {
+            subject: (d) => d === 1 ? '您的 Elite 免費試用明天到期' : `您的 Elite 免費試用還剩 ${d} 天`,
+            title: '免費試用即將到期',
+            body: (n, org, date, d) => `${n}，您好！${org} 的 Elite 免費試用將於 ${date} 到期（還剩 ${d} 天）。到期後，每位成員回到自己付費的方案；沒有付費的回到免費的 Core 方案。資料不會被刪除。`,
+            how: '想繼續使用資料包分享、收入預測等 Elite 功能，請在到期前選擇方案。可以只為自己付費，也可以為整個團隊付費。',
+            button: '查看方案',
+        },
     },
     es: {
         footerNote: 'CRM para corredurías inmobiliarias · Nueva York',
@@ -358,6 +380,13 @@ export const EMAIL: Record<Lang, EmailStrings> = {
             bodyNow: (n) => `Hola ${n}, su equipo tiene dos o más miembros y el periodo gratuito ha terminado. Elija Pro o Elite para seguir trabajando. Sus datos están a salvo.`,
             how: 'Puede pagar su propio plan, o el administrador de su agencia puede pagar por todo el equipo desde la misma página.',
             button: 'Elegir un plan',
+        },
+        trial: {
+            subject: (d) => d === 1 ? 'Su prueba gratuita de Elite termina mañana' : `Su prueba gratuita de Elite termina en ${d} días`,
+            title: 'Su prueba gratuita está por terminar',
+            body: (n, org, date, d) => `Hola ${n}, la prueba gratuita de Elite de ${org} termina el ${date} (${d === 1 ? 'queda 1 día' : `quedan ${d} días`}). Después, cada miembro vuelve al plan que paga, o al plan gratuito Core si no tiene ninguno. No se borra nada.`,
+            how: 'Para conservar las funciones de Elite, como los paquetes de documentos compartidos y las proyecciones de ingresos, elija un plan antes de que termine la prueba. Puede pagar solo por usted o por todo el equipo.',
+            button: 'Ver planes',
         },
     },
 };

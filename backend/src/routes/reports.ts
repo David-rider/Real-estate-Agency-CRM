@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { prisma } from '../server';
 import { AuthRequest } from '../middleware/authMiddleware';
 import { isManager } from '../lib/access';
+import { sumMoney } from '../lib/money';
 import { fiscalYearStart } from '../lib/policies';
 
 const router = Router();
@@ -42,7 +43,7 @@ router.get('/performance', async (req: AuthRequest, res) => {
         .map(d => (d.closingDate!.getTime() - (d.contractDate ?? d.createdAt).getTime()) / DAY)
         .filter(n => n >= 0);
     const avgDaysToClose = durations.length ? Math.round(durations.reduce((s, n) => s + n, 0) / durations.length) : null;
-    const closedVolume = closedDeals.reduce((s, d) => s + (d.acceptedPrice ?? d.price), 0);
+    const closedVolume = sumMoney(closedDeals.map(d => d.acceptedPrice ?? d.price));
 
     let agents: { agentId: string; name: string; newClients: number; closedDeals: number; closedVolume: number; grossCommission: number }[] | undefined;
     if (manager) {
@@ -52,8 +53,8 @@ router.get('/performance', async (req: AuthRequest, res) => {
             name: m.name,
             newClients: clients.filter(c => c.agentId === m.id).length,
             closedDeals: closedDeals.filter(d => d.agentId === m.id).length,
-            closedVolume: closedDeals.filter(d => d.agentId === m.id).reduce((s, d) => s + (d.acceptedPrice ?? d.price), 0),
-            grossCommission: Math.round(commissions.filter(c => c.agentId === m.id).reduce((s, c) => s + c.grossAmount, 0) * 100) / 100,
+            closedVolume: sumMoney(closedDeals.filter(d => d.agentId === m.id).map(d => d.acceptedPrice ?? d.price)),
+            grossCommission: sumMoney(commissions.filter(c => c.agentId === m.id).map(c => c.grossAmount)),
         })).sort((a, b) => b.closedVolume - a.closedVolume || b.closedDeals - a.closedDeals);
     }
 

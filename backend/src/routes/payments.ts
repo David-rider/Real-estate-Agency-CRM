@@ -2,7 +2,7 @@ import { appUrl as getAppUrl } from '../lib/appUrl';
 import express from 'express';
 import { prisma } from '../server';
 import { authenticateToken, authorizeRole, AuthRequest, invalidateAccount, clearAccountCache } from '../middleware/authMiddleware';
-import { stripe, isBillableRole, billingStart, graceEndsAt, planRequired, mustPay, seatChanges, onTrial, FREE_ROLES, volumeDiscount, volumeInfo, volumeCouponId, discountChange, VOLUME_TIERS, NEGOTIATED_FROM } from '../lib/billing';
+import { stripe, isBillableRole, billingStart, graceEndsAt, planRequired, mustPay, seatChanges, onTrial, FREE_ROLES, volumeDiscount, volumeInfo, volumeCouponId, discountChange, VOLUME_TIERS, NEGOTIATED_FROM, LIVE, companyPays, companyLevel, OrgBilling } from '../lib/billing';
 
 const router = express.Router();
 
@@ -34,17 +34,7 @@ const COMPANY_ADMINS = ['SUPERADMIN', 'FIRMADMIN'];
 // User.tier is the plan the member actually has: the higher of the two, or Elite during the brokerage's free trial.
 const RANK: Record<string, number> = { CORE: 0, PRO: 1, ELITE: 2 };
 const higher = (a: Tier, b: Tier): Tier => (RANK[a] >= RANK[b] ? a : b);
-const LIVE = ['active', 'trialing', 'past_due']; // past_due: a charge failed and Stripe is still retrying
 const ENDED = ['canceled', 'unpaid', 'incomplete_expired', 'paused'];
-
-type OrgBilling = { companyPlan: string | null; stripeSubscriptionId: string | null; subscriptionStatus: string | null };
-const companyPays = (org: OrgBilling) => Boolean(org.companyPlan && org.stripeSubscriptionId && LIVE.includes(org.subscriptionStatus || ''));
-
-// The level the brokerage pays for this member; null when the brokerage does not pay for them
-function companyLevel(u: { role: string; isActive: boolean; companyTier: string | null }, org: OrgBilling): PaidTier | null {
-    if (!companyPays(org) || !u.isActive || !isBillableRole(u.role)) return null;
-    return (u.companyTier || org.companyPlan) === 'ELITE' ? 'ELITE' : 'PRO';
-}
 
 const idOf = (v: unknown): string | null =>
     typeof v === 'string' ? v : (v && typeof (v as { id?: unknown }).id === 'string' ? (v as { id: string }).id : null);
