@@ -92,6 +92,17 @@ The project uses a **4-segment version** (`major.minor.patch.build`, e.g. `1.0.1
 4. `/api/health` 第一次没有响应不一定是故障：免费实例休眠后唤醒约需 1 分钟，等一下再试。
    No answer from the first `/api/health` call is not necessarily an outage: a sleeping free instance takes about 1 minute to wake, so wait and retry.
 
+## 后端休眠与定时唤醒 / Backend sleep and the scheduled wake-up
+
+- Render 免费实例连续 15 分钟没有外部访问就会休眠，休眠时不发送提醒。`.github/workflows/wake-backend.yml` 每 4 小时访问一次 `/api/health` 把它唤醒；也可以在 GitHub → Actions → Wake backend 手动运行。
+  Render's free instance sleeps after 15 minutes without incoming traffic, and no reminders go out while it sleeps. `.github/workflows/wake-backend.yml` calls `/api/health` every 4 hours to wake it; it can also be run by hand from GitHub → Actions → Wake backend.
+- **不要改成每几分钟一次，也不要另外用监控服务频繁访问**：每次访问都会同时唤醒数据库，可能用完 Neon 免费版每月的计算额度，用完后数据库会停到下个计费周期。
+  **Do not change it to every few minutes, and do not add a monitoring service that calls it often**: every call also wakes the database and could use up Neon's free monthly compute, after which the database stops until the next billing period.
+- 运行失败表示后端连续 5 次没有正常响应，要去看 Render 日志。公开仓库连续 60 天没有活动时，GitHub 会自动停用定时任务，需要到 Actions 页面重新启用。
+  A failed run means the backend gave no healthy answer 5 times in a row; check the Render logs. GitHub disables scheduled jobs in a public repo after 60 days without activity; re-enable it on the Actions page.
+- 后端换成付费实例后，删除这个文件。
+  Delete the file once the backend is on a paid instance.
+
 ## 处理 Dependabot 依赖更新 / Handling Dependabot updates
 
 1. 先看安全告警，再定顺序：修复告警的先合并，框架（`next`）等改动大的放最后。
@@ -120,7 +131,7 @@ The project uses a **4-segment version** (`major.minor.patch.build`, e.g. `1.0.1
 
 | 版本<br>*Version* | 日期<br>*Date* | 概括<br>*Summary* | git 标签<br>*git tag* |
 |---|---|---|---|
-| 1.5.13.0 | 2026-12-24 | Elite 试用到期前 3 天和 1 天的提醒邮件（公司管理员和经理，四种语言）；佣金、分佣和合计按“分”计算，成交价和报价按两位小数保存（数据库列仍是 `Float`，已有记录不变）；依赖更新并清零 5 条安全告警（`es-toolkit`、`cross-spawn`、`semver`）；迁移 `20261130000200_trial_reminder`；无新环境变量<br>*Emails 3 days and 1 day before the Elite trial ends (brokerage admins and managers, four languages); commissions, splits and totals calculated in whole cents, deal prices and offers stored to two decimals (database columns stay `Float`, existing records unchanged); dependency updates clearing five security alerts (`es-toolkit`, `cross-spawn`, `semver`); migration `20261130000200_trial_reminder`; no new env vars* |  |
+| 1.5.13.0 | 2026-12-24 | Elite 试用到期前 3 天和 1 天的提醒邮件（公司管理员和经理，四种语言）；佣金、分佣和合计按“分”计算，成交价和报价按两位小数保存（数据库列仍是 `Float`，已有记录不变）；依赖更新并清零 5 条安全告警（`es-toolkit`、`cross-spawn`、`semver`）；迁移 `20261130000200_trial_reminder`；无新环境变量<br>*Emails 3 days and 1 day before the Elite trial ends (brokerage admins and managers, four languages); commissions, splits and totals calculated in whole cents, deal prices and offers stored to two decimals (database columns stay `Float`, existing records unchanged); dependency updates clearing five security alerts (`es-toolkit`, `cross-spawn`, `semver`); migration `20261130000200_trial_reminder`; no new env vars* | `v1.5.13.0` |
 | 1.5.12.0 | 2026-11-30 | 依赖安全告警清零：`effect`（高危，Prisma 命令行工具带入）和 `minimatch`（中危，仅开发工具）用 `overrides` / 锁文件升级到已修复版本；依赖更新（`pdfjs-dist` 6.5.438、`recharts` 3.11.2、`next` 16.4.6、后端 3 个小版本）；版本历史注明 1.2.0.0 未打标签；无迁移、无新环境变量<br>*Dependency security alerts cleared: `effect` (high, pulled in by the Prisma CLI) and `minimatch` (moderate, dev tools only) moved to patched versions via `overrides` / the lockfile; dependency updates (`pdfjs-dist` 6.5.438, `recharts` 3.11.2, `next` 16.4.6, three minor backend updates); the version history notes 1.2.0.0 was not tagged; no migration, no new env vars* | `v1.5.12.0` |
 | 1.5.11.0 | 2026-11-30 | 每家公司的文件存储上限（R2 默认 5 GB，存数据库时 300 MB；新增后端环境变量 `UPLOAD_QUOTA_MB`），文档页显示已用空间；佣金按“交易 + 经纪人”唯一（迁移 `20261130000100_commission_unique`，已在生产库确认索引存在）；移除设置里未使用的 Mapbox / OpenAI 密钥输入框<br>*File-storage limit per brokerage (5 GB by default with R2, 300 MB in the database; new backend env var `UPLOAD_QUOTA_MB`), with the space used shown on the Documents page; commissions unique per deal and agent (migration `20261130000100_commission_unique`, index confirmed in production); the unused Mapbox / OpenAI key fields removed from Settings* | `v1.5.11.0` |
 | 1.5.10.0 | 2026-11-17 | 新公司 14 天 Elite 免费试用（顶部横幅、到期自动回到原套餐，新增后端环境变量 `TRIAL_DAYS`）；公司代付席位阶梯折扣（5–24 人 10%、25–49 人 15%、50 人及以上单独谈）；资料包分享（分享链接、留邮箱 / 保密协议 / 指定收件人 / 到期 / 撤销、带水印的公开查看页、每页停留时间、首次打开通知）；隐私政策补充查看记录说明；新增前端依赖 `pdfjs-dist`；迁移 `20261117000100_org_trial`、`20261118000100_share_packages`<br>*14-day free Elite trial for new brokerages (top banner, automatic return to the paid plan, new backend env var `TRIAL_DAYS`); volume discount for brokerage-paid seats (10% for 5–24, 15% for 25–49, 50+ negotiated); shared document packages (share links, email / NDA / single recipient / expiry / revoke, a watermarked public viewer, time per page, first-open notification); privacy policy covers view records; new frontend dependency `pdfjs-dist`; migrations `20261117000100_org_trial`, `20261118000100_share_packages`* | `v1.5.10.0` |
