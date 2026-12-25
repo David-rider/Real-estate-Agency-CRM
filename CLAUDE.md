@@ -88,6 +88,12 @@ Existing Chinese-only records get their English added the next time they are edi
      Security headers live in both `frontend/vercel.json` and `frontend/public/_headers` (Cloudflare) and must stay in sync; old links (`/crm/:id`, `/public-listings/:id`, `/public-listings/:id/sign`, including printed QR codes) are redirected by the host to the new pages with the query string kept.
    - 新增公开页面时，要同时加进 `AuthContext.tsx` 的 `publicRoutes` 和 `AuthLayoutWrapper.tsx` 的 `PUBLIC_ROUTES`，否则未登录访客会被送去登录页。
      A new public page must be added to both `publicRoutes` in `AuthContext.tsx` and `PUBLIC_ROUTES` in `AuthLayoutWrapper.tsx`, or signed-out visitors are sent to the login page.
+11. **金额一律按“分”计算 / Money is calculated in whole cents**（1.5.13.0）
+   数据库的金额列是 `Float`，所以佣金、百分比、分摊和合计必须用 `backend/src/lib/money.ts`（`money`、`sumMoney`、`percentOf`、`splitMoney`），写入金额前用 `money(...)` 取两位小数。不要直接对金额做 `+`、`*` 或 `reduce`：两份各自四舍五入，加起来可能多 1 分；`splitMoney` 保证各份之和等于总额。
+   Money columns are `Float`, so commissions, percentages, splits and totals MUST go through `backend/src/lib/money.ts` (`money`, `sumMoney`, `percentOf`, `splitMoney`), and amounts are rounded with `money(...)` before storing. Never use `+`, `*` or `reduce` on amounts directly: rounding each part separately can add up to 1 cent too much; `splitMoney` guarantees the parts equal the total.
+12. **定时任务会因休眠而漏跑 / Timed jobs are missed while the instance sleeps**（1.5.13.0）
+   提醒和对账由 `backend/src/lib/reminders.ts` 在 API 进程内每 10 分钟运行一次，Render 免费实例休眠时不会运行。**规则**：任务要写成“现在应该处于哪个阶段”，醒来后能补做，不能依赖某个准确时刻；先记录阶段再发邮件，避免重复发送。收费状态判断统一用 `backend/src/lib/billing.ts` 的 `companyPays` / `companyLevel`，不要只看有没有订阅 ID：有 ID 不代表订阅有效，还要看状态。
+   Reminders and reconciliation run inside the API process every 10 minutes (`backend/src/lib/reminders.ts`) and do not run while Render's free instance sleeps. **Rule**: write jobs as "which stage should we be in now" so they catch up after waking, never relying on an exact moment; record the stage before sending so emails do not repeat. Decide whether a brokerage pays with `companyPays` / `companyLevel` from `backend/src/lib/billing.ts`, not by the presence of a subscription ID: an ID alone does not mean the subscription is live, so the status counts too.
 
 ## Checks before pushing / 推送前的检查
 

@@ -78,6 +78,33 @@ The project uses a **4-segment version** (`major.minor.patch.build`, e.g. `1.0.1
 7. 在 `CHANGELOG.md` 该版本下补一行“已部署，线上已确认”（可以放进下一个 PR）。
    Add a line “deployed, confirmed live” under that version in `CHANGELOG.md` (may go in the next PR).
 
+## 合并后没有发版时，怎么确认已上线 / Confirming a deploy when no version was released
+
+`/api/health` 的 `version` 只在发版时变化，不能证明新代码已经上线。要看下面几处：
+`version` in `/api/health` changes only at a release, so it cannot prove that new code is live. Check these instead:
+
+1. Render → Events：最新的后端合并提交显示 “Deploy live”。只改 `frontend/` 的合并不会触发 Render 部署，这是正常的。
+   Render → Events: the latest merge commit that touched the backend shows "Deploy live". Merges that only touch `frontend/` do not trigger a Render deploy; that is normal.
+2. 该次部署的日志：有迁移时应看到迁移名称和 `All migrations have been successfully applied.`；没有迁移时是 `No pending migrations to apply.`。两种情况都应有 `[release] Database is up to date.`。
+   That deploy's log: with a migration, its name and `All migrations have been successfully applied.`; without one, `No pending migrations to apply.`. Both should show `[release] Database is up to date.`.
+3. GitHub 上 `main` 最新提交的检查全部通过（含 Cloudflare 构建），前端公开页面返回 200。
+   All checks on the latest `main` commit pass (including the Cloudflare build), and the public frontend pages return 200.
+4. `/api/health` 第一次没有响应不一定是故障：免费实例休眠后唤醒约需 1 分钟，等一下再试。
+   No answer from the first `/api/health` call is not necessarily an outage: a sleeping free instance takes about 1 minute to wake, so wait and retry.
+
+## 处理 Dependabot 依赖更新 / Handling Dependabot updates
+
+1. 先看安全告警，再定顺序：修复告警的先合并，框架（`next`）等改动大的放最后。
+   Look at the security alerts first, then set the order: alert fixes first, large changes such as the framework (`next`) last.
+2. 有多个 PR 时，先在临时 worktree 里按顺序全部试合并，跑完类型检查、`eslint`、`audit:i18n` 和 `next build`。单个 PR 的 CI 通过，不代表合在一起也没问题。
+   With several PRs, first merge them all in order in a temporary worktree and run the type checks, `eslint`, `audit:i18n` and `next build`. Passing CI on each PR alone does not prove the combination works.
+3. 后端的 PR 如果落后于 `main`，先更新分支，让冒烟测试在最新代码上重跑。
+   If a backend PR is behind `main`, update its branch first so the smoke test reruns on the latest code.
+4. 合并后确认 `main` 与试合并的结果一致，两边 `npm audit` 都没有漏洞，并按上一节确认上线。
+   After merging, confirm `main` matches the trial result, `npm audit` is clean on both sides, and the deploy is live as described above.
+5. 图表（`recharts`）或 PDF（`pdfjs-dist`）更新后，登录线上打开报表页或资料包查看页看一眼；CI 不检查显示效果。
+   After a chart (`recharts`) or PDF (`pdfjs-dist`) update, sign in to production and look at the reports page or the shared-package viewer; CI does not check how things look.
+
 ## 出问题时回滚 / Rolling back
 
 - **前端**：在 Vercel 控制台把上一次部署设为 Production（Promote）。
@@ -93,6 +120,7 @@ The project uses a **4-segment version** (`major.minor.patch.build`, e.g. `1.0.1
 
 | 版本<br>*Version* | 日期<br>*Date* | 概括<br>*Summary* | git 标签<br>*git tag* |
 |---|---|---|---|
+| 1.5.13.0 | 2026-12-24 | Elite 试用到期前 3 天和 1 天的提醒邮件（公司管理员和经理，四种语言）；佣金、分佣和合计按“分”计算，成交价和报价按两位小数保存（数据库列仍是 `Float`，已有记录不变）；依赖更新并清零 5 条安全告警（`es-toolkit`、`cross-spawn`、`semver`）；迁移 `20261130000200_trial_reminder`；无新环境变量<br>*Emails 3 days and 1 day before the Elite trial ends (brokerage admins and managers, four languages); commissions, splits and totals calculated in whole cents, deal prices and offers stored to two decimals (database columns stay `Float`, existing records unchanged); dependency updates clearing five security alerts (`es-toolkit`, `cross-spawn`, `semver`); migration `20261130000200_trial_reminder`; no new env vars* |  |
 | 1.5.12.0 | 2026-11-30 | 依赖安全告警清零：`effect`（高危，Prisma 命令行工具带入）和 `minimatch`（中危，仅开发工具）用 `overrides` / 锁文件升级到已修复版本；依赖更新（`pdfjs-dist` 6.5.438、`recharts` 3.11.2、`next` 16.4.6、后端 3 个小版本）；版本历史注明 1.2.0.0 未打标签；无迁移、无新环境变量<br>*Dependency security alerts cleared: `effect` (high, pulled in by the Prisma CLI) and `minimatch` (moderate, dev tools only) moved to patched versions via `overrides` / the lockfile; dependency updates (`pdfjs-dist` 6.5.438, `recharts` 3.11.2, `next` 16.4.6, three minor backend updates); the version history notes 1.2.0.0 was not tagged; no migration, no new env vars* | `v1.5.12.0` |
 | 1.5.11.0 | 2026-11-30 | 每家公司的文件存储上限（R2 默认 5 GB，存数据库时 300 MB；新增后端环境变量 `UPLOAD_QUOTA_MB`），文档页显示已用空间；佣金按“交易 + 经纪人”唯一（迁移 `20261130000100_commission_unique`，已在生产库确认索引存在）；移除设置里未使用的 Mapbox / OpenAI 密钥输入框<br>*File-storage limit per brokerage (5 GB by default with R2, 300 MB in the database; new backend env var `UPLOAD_QUOTA_MB`), with the space used shown on the Documents page; commissions unique per deal and agent (migration `20261130000100_commission_unique`, index confirmed in production); the unused Mapbox / OpenAI key fields removed from Settings* | `v1.5.11.0` |
 | 1.5.10.0 | 2026-11-17 | 新公司 14 天 Elite 免费试用（顶部横幅、到期自动回到原套餐，新增后端环境变量 `TRIAL_DAYS`）；公司代付席位阶梯折扣（5–24 人 10%、25–49 人 15%、50 人及以上单独谈）；资料包分享（分享链接、留邮箱 / 保密协议 / 指定收件人 / 到期 / 撤销、带水印的公开查看页、每页停留时间、首次打开通知）；隐私政策补充查看记录说明；新增前端依赖 `pdfjs-dist`；迁移 `20261117000100_org_trial`、`20261118000100_share_packages`<br>*14-day free Elite trial for new brokerages (top banner, automatic return to the paid plan, new backend env var `TRIAL_DAYS`); volume discount for brokerage-paid seats (10% for 5–24, 15% for 25–49, 50+ negotiated); shared document packages (share links, email / NDA / single recipient / expiry / revoke, a watermarked public viewer, time per page, first-open notification); privacy policy covers view records; new frontend dependency `pdfjs-dist`; migrations `20261117000100_org_trial`, `20261118000100_share_packages`* | `v1.5.10.0` |
