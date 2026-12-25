@@ -1,0 +1,38 @@
+name: Wake backend
+
+# Render's free instance sleeps after 15 idle minutes, and reminder emails are sent by a timer inside the
+# backend, so nothing goes out while it sleeps. This wakes it every 4 hours; the reminder job runs about
+# 30 seconds after start-up. Do NOT run it every few minutes to keep the backend awake all day: every call
+# also wakes the database, which would use up Neon's free monthly compute and take the whole system down.
+# Remove this file once the backend runs on a paid instance.
+
+on:
+  schedule:
+    - cron: '17 */4 * * *' # UTC; off the hour, when GitHub's scheduler is less busy
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: wake-backend
+
+jobs:
+  wake:
+    name: Wake backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Call the health check until it answers
+        env:
+          HEALTH_URL: https://real-estate-agency-crm.onrender.com/api/health
+        run: |
+          for attempt in 1 2 3 4 5; do
+            if body=$(curl -sS --fail --max-time 75 "$HEALTH_URL"); then
+              echo "Attempt $attempt: $body"
+              exit 0
+            fi
+            echo "Attempt $attempt: no healthy answer yet"
+            sleep "${RETRY_DELAY:-15}"
+          done
+          echo "::error::The backend did not answer after 5 attempts"
+          exit 1

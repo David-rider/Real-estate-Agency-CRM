@@ -21,6 +21,14 @@
 
 ## [未发布]
 
+#### 修复 / Fixed
+- 系统长时间没人使用时，提醒邮件（预约、试用到期等）可能漏发；现在后端每 4 小时会被自动唤醒一次，补发到期的提醒。提前量很短的预约提醒仍可能晚到。
+  *Reminder emails (appointments, trial ending and so on) could be missed when nobody used the system for a while; the backend is now woken automatically every 4 hours and sends any that are due. Appointment reminders with a short lead time may still arrive late.*
+
+#### 变更 / Changed
+- 1.5.13.0 已部署，线上已确认（2026-12-24，`GET /api/health` 返回 `1.5.13.0`）；标签 `v1.5.13.0` 已推送。
+  *1.5.13.0 is deployed and confirmed live (2026-12-24, `GET /api/health` returns `1.5.13.0`); tag `v1.5.13.0` is pushed.*
+
 ---
 
 ## [1.5.13.0] — 2026-12-24 · 试用到期提醒邮件、金额按分计算、依赖更新 / Trial-ending emails, money in whole cents, dependency updates
